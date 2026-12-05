@@ -64,7 +64,7 @@ const SKIN = [
     benefit: 'Lymphatic cleanse, peel, and LED — no downtime, visible glow by evening.',
     price: 'From ₹4,500',
     image:
-      'https://images.unsplash.com/photo-1570172616994-5284c029b8b4?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
   },
   {
     name: 'Laser Hair Reduction',
