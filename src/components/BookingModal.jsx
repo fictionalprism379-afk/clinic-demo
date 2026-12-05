@@ -1,25 +1,35 @@
 import { useEffect, useState } from 'react'
-import { Calendar, CheckCircle2, Clock, Phone, Sparkles, User, X } from 'lucide-react'
+import { Calendar, CheckCircle2, Clock, Mail, MessageCircle, Phone, Sparkles, User, X } from 'lucide-react'
 
-const WHATSAPP_NUMBER = '919876543210'
 const TIME_SLOTS = ['Morning', 'Afternoon', 'Evening']
 
 const emptyForm = {
+  channel: 'whatsapp',
   treatment: '',
   date: '',
   slot: '',
   name: '',
   phone: '',
+  email: '',
 }
 
-export default function BookingModal({ open, onClose, treatments, preselectedTreatment }) {
+export default function BookingModal({
+  open,
+  onClose,
+  treatments,
+  preselectedTreatment,
+  whatsappNumber = '',
+  clinicName = 'Aurelia Dental & Skin Studio',
+}) {
   const [form, setForm] = useState(emptyForm)
   const [submitted, setSubmitted] = useState(false)
+  const [whatsappUrl, setWhatsappUrl] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
     if (!open) return undefined
     setSubmitted(false)
+    setWhatsappUrl('')
     setError('')
     setForm({
       ...emptyForm,
@@ -41,22 +51,36 @@ export default function BookingModal({ open, onClose, treatments, preselectedTre
   function handleSubmit(event) {
     event.preventDefault()
     if (!form.treatment || !form.date || !form.slot || !form.name.trim() || !form.phone.trim()) {
-      setError('Please complete every field so we can hold the right chair time.')
+      setError('Please complete all required fields so we can hold the right chair time.')
+      return
+    }
+    if (form.channel === 'email' && !form.email.trim()) {
+      setError('Please enter your email address so our concierge can send your confirmation.')
       return
     }
 
-    const message = [
-      'Hello Aurelia Dental & Skin Studio,',
-      'I would like to book a consultation.',
-      '',
-      `Name: ${form.name.trim()}`,
-      `Phone: ${form.phone.trim()}`,
-      `Treatment: ${form.treatment}`,
-      `Preferred date: ${form.date}`,
-      `Time slot: ${form.slot}`,
-    ].join('\n')
+    if (form.channel === 'whatsapp') {
+      const message = [
+        `Hello ${clinicName},`,
+        'I would like to book a consultation:',
+        '',
+        `Treatment: ${form.treatment}`,
+        `Preferred date: ${form.date}`,
+        `Time slot: ${form.slot}`,
+        `Name: ${form.name.trim()}`,
+        `Phone: ${form.phone.trim()}`,
+      ].join('\n')
 
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+      const digits = whatsappNumber.replace(/\D/g, '')
+      const base = digits ? `https://wa.me/${digits}` : 'https://wa.me/'
+      const url = `${base}?text=${encodeURIComponent(message)}`
+
+      setWhatsappUrl(url)
+      window.open(url, '_blank', 'noopener,noreferrer')
+    } else {
+      setWhatsappUrl('')
+    }
+
     setError('')
     setSubmitted(true)
   }
@@ -88,20 +112,47 @@ export default function BookingModal({ open, onClose, treatments, preselectedTre
           <div className="py-6 text-center">
             <CheckCircle2 className="mx-auto text-sage" size={44} />
             <h3 id="booking-title" className="mt-4 font-serif text-3xl text-ink">
-              Request sent
+              {form.channel === 'whatsapp' ? 'Ready in WhatsApp' : 'Request received'}
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-ink/65">
-              WhatsApp is opening with your details for{' '}
-              <span className="font-medium text-sage">{form.treatment}</span> on {form.date} ({form.slot}).
-              Our concierge will confirm the chair within a few minutes.
+              {form.channel === 'whatsapp' ? (
+                <>
+                  WhatsApp is opening with your details for{' '}
+                  <span className="font-medium text-sage">{form.treatment}</span> on {form.date} ({form.slot}).
+                  Tap send and our concierge will confirm your chair within minutes.
+                </>
+              ) : (
+                <>
+                  We have logged your request for{' '}
+                  <span className="font-medium text-sage">{form.treatment}</span> on {form.date} ({form.slot}).
+                  Our front desk will confirm your appointment at <span className="font-medium text-ink">{form.email}</span> shortly.
+                </>
+              )}
             </p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-sage px-8 text-sm font-semibold text-white transition hover:bg-sage-deep"
-            >
-              Close
-            </button>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              {form.channel === 'whatsapp' && whatsappUrl ? (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-sage px-7 text-sm font-semibold text-white transition hover:bg-sage-deep"
+                >
+                  <MessageCircle size={16} />
+                  Open WhatsApp Chat
+                </a>
+              ) : null}
+              <button
+                type="button"
+                onClick={onClose}
+                className={`inline-flex h-12 items-center justify-center rounded-full px-8 text-sm font-semibold transition ${
+                  form.channel === 'whatsapp'
+                    ? 'border border-line bg-white text-ink hover:border-sage hover:text-sage'
+                    : 'bg-sage text-white hover:bg-sage-deep'
+                }`}
+              >
+                Done
+              </button>
+            </div>
           </div>
         ) : (
           <>
@@ -109,9 +160,43 @@ export default function BookingModal({ open, onClose, treatments, preselectedTre
             <h3 id="booking-title" className="mt-2 font-serif text-3xl text-ink">
               Reserve a consultation
             </h3>
-            <p className="mt-2 text-sm text-ink/60">Same-day slots are released at 8:00 AM. We reply on WhatsApp.</p>
+            <p className="mt-2 text-sm text-ink/60">
+              Same-day slots release at 8:00 AM. Choose instant WhatsApp concierge or email confirmation.
+            </p>
 
             <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+              <fieldset>
+                <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-ink/55">
+                  Confirmation channel
+                </legend>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => update('channel', 'whatsapp')}
+                    className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition ${
+                      form.channel === 'whatsapp'
+                        ? 'border-sage bg-sage text-white'
+                        : 'border-line bg-white text-ink/70 hover:border-sage'
+                    }`}
+                  >
+                    <MessageCircle size={14} />
+                    WhatsApp (Fastest)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => update('channel', 'email')}
+                    className={`flex h-11 items-center justify-center gap-2 rounded-xl border text-xs font-semibold transition ${
+                      form.channel === 'email'
+                        ? 'border-sage bg-sage text-white'
+                        : 'border-line bg-white text-ink/70 hover:border-sage'
+                    }`}
+                  >
+                    <Mail size={14} />
+                    Email / Callback
+                  </button>
+                </div>
+              </fieldset>
+
               <label className="block">
                 <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink/55">
                   <Sparkles size={13} /> Treatment
@@ -187,18 +272,43 @@ export default function BookingModal({ open, onClose, treatments, preselectedTre
                   type="tel"
                   value={form.phone}
                   onChange={(event) => update('phone', event.target.value)}
-                  placeholder="+91"
+                  placeholder="Include country code (e.g. +971 / +44 / +1)"
                   className="h-12 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none transition placeholder:text-ink/30 focus:border-sage"
                 />
               </label>
+
+              {form.channel === 'email' ? (
+                <label className="block">
+                  <span className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink/55">
+                    <Mail size={13} /> Email address
+                  </span>
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={(event) => update('email', event.target.value)}
+                    placeholder="you@example.com"
+                    className="h-12 w-full rounded-xl border border-line bg-white px-3 text-sm outline-none transition placeholder:text-ink/30 focus:border-sage"
+                  />
+                </label>
+              ) : null}
 
               {error ? <p className="text-sm text-red-700">{error}</p> : null}
 
               <button
                 type="submit"
-                className="flex h-12 w-full items-center justify-center rounded-full bg-sage text-sm font-semibold text-white transition hover:bg-sage-deep"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-sage text-sm font-semibold text-white transition hover:bg-sage-deep"
               >
-                Confirm via WhatsApp
+                {form.channel === 'whatsapp' ? (
+                  <>
+                    <MessageCircle size={16} />
+                    Confirm via WhatsApp
+                  </>
+                ) : (
+                  <>
+                    <Mail size={16} />
+                    Request Consultation
+                  </>
+                )}
               </button>
             </form>
           </>

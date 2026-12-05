@@ -17,17 +17,33 @@ import {
 import BookingModal from './components/BookingModal.jsx'
 import SafeImage from './components/SafeImage.jsx'
 
-const WHATSAPP = '919876543210'
-const PHONE_DISPLAY = '+91 98765 43210'
-const PHONE_HREF = 'tel:+919876543210'
-const WHATSAPP_HREF = `https://wa.me/${WHATSAPP}`
+// Single place to update contact details for any client
+const CLINIC_CONFIG = {
+  name: 'Aurelia Dental & Skin Studio',
+  // Enter client's full international WhatsApp number (digits only, e.g. '971501234567' or '447700900123').
+  // Leave blank ('') in demo mode so WhatsApp opens cleanly with the pre-filled booking message.
+  whatsapp: '',
+  phoneDisplay: '+1 (555) 014-8920',
+  phoneHref: 'tel:+15550148920',
+}
+
+function buildWhatsAppHref(number, message) {
+  const digits = number.replace(/\D/g, '')
+  const base = digits ? `https://wa.me/${digits}` : 'https://wa.me/'
+  return `${base}?text=${encodeURIComponent(message)}`
+}
+
+const WHATSAPP_HREF = buildWhatsAppHref(
+  CLINIC_CONFIG.whatsapp,
+  `Hello ${CLINIC_CONFIG.name}, I would like to enquire about a consultation.`
+)
 
 const DENTAL = [
   {
     name: 'Invisalign & Clear Aligners',
     duration: '45 min consult',
-    benefit: 'Digitally planned, nearly invisible alignment with weekly remote check-ins.',
-    price: 'From ₹45,000',
+    benefit: 'Digitally planned, nearly invisible alignment with remote progress check-ins.',
+    price: 'From $3,200',
     image:
       'https://images.unsplash.com/photo-1606811841689-23dfddce3e95?auto=format&fit=crop&w=900&q=80',
   },
@@ -35,7 +51,7 @@ const DENTAL = [
     name: 'Porcelain Veneers',
     duration: '90 min design',
     benefit: 'Shade-matched smile architecture, finished in two private visits.',
-    price: 'From ₹18,000 / tooth',
+    price: 'From $950 / tooth',
     image:
       'https://images.unsplash.com/photo-1609840114035-3c981b782dfe?auto=format&fit=crop&w=900&q=80',
   },
@@ -43,7 +59,7 @@ const DENTAL = [
     name: 'Single-Visit Implants',
     duration: '60–90 min',
     benefit: 'CBCT-guided placement with same-day provisional when clinically indicated.',
-    price: 'From ₹35,000',
+    price: 'From $2,400',
     image:
       'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=900&q=80',
   },
@@ -51,7 +67,7 @@ const DENTAL = [
     name: 'Painless Root Canal',
     duration: '50 min',
     benefit: 'Rotary endodontics under magnification — most cases complete in one sitting.',
-    price: 'From ₹6,500',
+    price: 'From $650',
     image:
       'https://images.unsplash.com/photo-1598256989800-fe5f95da9787?auto=format&fit=crop&w=900&q=80',
   },
@@ -62,23 +78,23 @@ const SKIN = [
     name: 'Medical Hydrafacial',
     duration: '60 min',
     benefit: 'Lymphatic cleanse, peel, and LED — no downtime, visible glow by evening.',
-    price: 'From ₹4,500',
+    price: 'From $220',
     image:
       'https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
   },
   {
     name: 'Laser Hair Reduction',
     duration: '20–40 min',
-    benefit: 'USFDA diode on all skin types, mapped in six-session protocols.',
-    price: 'From ₹2,999 / session',
+    benefit: 'FDA-cleared diode laser for all skin tones, mapped in six-session protocols.',
+    price: 'From $150 / session',
     image:
       'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=900&q=80',
   },
   {
-    name: 'Clinical Anti-Ageing',
+    name: 'Clinical Anti-Aging',
     duration: '30 min consult',
     benefit: 'Physician-led injectables and biostimulators, never a spa menu.',
-    price: 'From ₹8,500',
+    price: 'From $420',
     image:
       'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=80',
   },
@@ -86,7 +102,7 @@ const SKIN = [
     name: 'Pigment & Peel Protocol',
     duration: '45 min',
     benefit: 'Prescription-strength peels for melasma and post-acne marks.',
-    price: 'From ₹3,800',
+    price: 'From $240',
     image:
       'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?auto=format&fit=crop&w=900&q=80',
   },
@@ -99,26 +115,26 @@ const ALL_TREATMENTS = [
 
 const DOCTORS = [
   {
-    name: 'Dr. Ananya Mehra',
-    title: 'MDS, Prosthodontics',
+    name: 'Dr. Claire Bennett',
+    title: 'DDS, Prosthodontics',
     years: '14 years',
-    specialties: 'Smile design, veneers, full-mouth rehabilitation',
+    specialties: 'Smile design, porcelain veneers, full-mouth rehabilitation',
     image:
       'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80',
   },
   {
     name: 'Dr. Rohan Kapoor',
-    title: 'MDS, Conservative Dentistry',
+    title: 'DDS, Implantology & Endodontics',
     years: '11 years',
-    specialties: 'Implants, microscopic endodontics, sedation dentistry',
+    specialties: 'Dental implants, microscopic endodontics, sedation dentistry',
     image:
       'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=80',
   },
   {
-    name: 'Dr. Ishita Sen',
+    name: 'Dr. Elena Morales',
     title: 'MD, Dermatology',
     years: '12 years',
-    specialties: 'Clinical lasers, pigment, physician injectables',
+    specialties: 'Clinical lasers, pigmentation protocols, physician injectables',
     image:
       'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=800&q=80',
   },
@@ -128,12 +144,12 @@ const FEATURES = [
   {
     icon: Sparkles,
     title: 'Painless Modern Tech',
-    copy: 'Digital scans, intra-oral cameras, and computer-controlled anaesthesia. Most guests never feel the needle.',
+    copy: 'Digital scans, intra-oral cameras, and computer-controlled anesthesia. Most guests never feel the needle.',
   },
   {
     icon: Wallet,
     title: 'Transparent Pricing',
-    copy: 'A written estimate before we begin. No surprise add-ons, EMI on treatments above ₹15,000.',
+    copy: 'A written treatment plan and estimate before we begin. No surprise add-ons, with flexible 0% payment plans over $1,000.',
   },
   {
     icon: Timer,
@@ -143,28 +159,28 @@ const FEATURES = [
   {
     icon: ShieldCheck,
     title: 'Hospital-Grade Sterilization',
-    copy: 'Class B autoclaves, single-use files, and an open sterilization bay you can actually see.',
+    copy: 'Class B autoclaves, single-use instruments, and an open sterilization bay you can actually see.',
   },
 ]
 
 const REVIEWS = [
   {
-    name: 'Meera Shah',
-    tag: 'Veneers · Bandra',
+    name: 'Sarah Jenkins',
+    tag: 'Porcelain Veneers · Verified Patient',
     quote:
-      'I had been quoted a mill for a smile makeover elsewhere. Ananya designed eight veneers that look like my teeth — just the version I always wanted.',
+      'I had been quoted a fortune for a smile makeover elsewhere. Claire designed eight veneers that look like my teeth — just the version I always wanted.',
   },
   {
-    name: 'Arjun Malhotra',
-    tag: 'Implant · Colaba',
+    name: 'David Lindqvist',
+    tag: 'Dental Implant · Verified Patient',
     quote:
-      'Same-day implant, no waiting room theatre. They explained every rupee before I sat down. That alone is why I switched clinics.',
+      'Same-day implant, no waiting room theatre. They explained every cost in writing before I sat down. That alone is why I switched clinics.',
   },
   {
-    name: 'Naina Reddy',
-    tag: 'Hydrafacial · Peddar Road',
+    name: 'Nadia Al-Mansoor',
+    tag: 'Medical Hydrafacial · Verified Patient',
     quote:
-      'Ishita treats skin like medicine, not a spa menu. My pigmentation protocol is documented, photographed, and actually working.',
+      'Elena treats skin like medicine, not a spa menu. My pigmentation protocol is documented, photographed, and actually working.',
   },
 ]
 
@@ -193,7 +209,7 @@ function App() {
             <span className="leading-tight">
               <span className="block font-serif text-[17px] tracking-tight">Aurelia</span>
               <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-ink/50">
-                Dental & Skin
+                Dental &amp; Skin
               </span>
             </span>
           </a>
@@ -263,10 +279,10 @@ function App() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">
-                Peddar Road, Mumbai · Private studio
+                Private clinical studio · By appointment
               </p>
               <h1 className="mt-4 max-w-xl font-serif text-[2.35rem] leading-[1.12] tracking-tight text-ink sm:text-5xl lg:text-[3.35rem]">
-                Precision Dentistry & Clinical Skin Care, Designed Around Comfort
+                Precision Dentistry &amp; Clinical Skin Care, Designed Around Comfort
               </h1>
               <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink/65">
                 A discreet two-chair clinic where specialists, not a rotating roster, see you. Digital dentistry,
@@ -288,7 +304,7 @@ function App() {
                   className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-white px-6 text-sm font-semibold text-ink transition hover:border-sage hover:text-sage"
                 >
                   <MessageCircle size={16} />
-                  WhatsApp Clinic
+                  WhatsApp Concierge
                 </a>
               </div>
             </div>
@@ -323,7 +339,8 @@ function App() {
                 <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-sage">Clinical menu</p>
                 <h2 className="mt-2 font-serif text-4xl tracking-tight">Treatments, not packages</h2>
                 <p className="mt-3 max-w-md text-sm leading-relaxed text-ink/60">
-                  Every protocol is planned in-chair. Starting prices include consultation, diagnostics, and GST.
+                  Every protocol is planned in-chair. Starting prices include specialist consultation and digital
+                  diagnostics.
                 </p>
               </div>
               <div className="inline-flex rounded-full border border-line bg-white p-1">
@@ -343,7 +360,7 @@ function App() {
                     tab === 'skin' ? 'bg-sage text-white' : 'text-ink/60 hover:text-ink'
                   }`}
                 >
-                  Skin & Aesthetics
+                  Skin &amp; Aesthetics
                 </button>
               </div>
             </div>
@@ -502,17 +519,17 @@ function App() {
                   <h3 className="font-serif text-2xl text-ink">Visit us</h3>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-ink/70">
-                  42, Aurelia House, Peddar Road
+                  Suite 402, Aurelia Clinical House
                   <br />
-                  Mumbai 400026
+                  Central Medical District · By Appointment
                 </p>
                 <div className="mt-5 flex flex-col gap-2">
                   <a
-                    href={PHONE_HREF}
+                    href={CLINIC_CONFIG.phoneHref}
                     className="inline-flex items-center gap-2 text-sm font-semibold text-sage transition hover:text-sage-deep"
                   >
                     <Phone size={15} />
-                    {PHONE_DISPLAY}
+                    {CLINIC_CONFIG.phoneDisplay}
                   </a>
                   <a
                     href={WHATSAPP_HREF}
@@ -539,8 +556,8 @@ function App() {
 
       <footer className="border-t border-line py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 text-xs text-ink/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Aurelia Dental & Skin Studio. Private practice, Mumbai.</p>
-          <p>Fictional clinic · Demo website</p>
+          <p>© {new Date().getFullYear()} {CLINIC_CONFIG.name}. Private Clinical Practice.</p>
+          <p>Concept showcase · Custom-built for private clinics</p>
         </div>
       </footer>
 
@@ -549,6 +566,8 @@ function App() {
         onClose={() => setBookingOpen(false)}
         treatments={ALL_TREATMENTS}
         preselectedTreatment={selectedTreatment}
+        whatsappNumber={CLINIC_CONFIG.whatsapp}
+        clinicName={CLINIC_CONFIG.name}
       />
     </div>
   )
