@@ -19,7 +19,7 @@ export default function BookingModal({
   treatments,
   preselectedTreatment,
   whatsappNumber = '',
-  clinicName = 'Aurelia Dental & Skin Studio',
+  clinicName = 'Sable Aesthetics',
 }) {
   const [form, setForm] = useState(emptyForm)
   const [submitted, setSubmitted] = useState(false)

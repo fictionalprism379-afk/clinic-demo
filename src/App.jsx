@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -15,11 +15,12 @@ import {
   X,
 } from 'lucide-react'
 import BookingModal from './components/BookingModal.jsx'
+import ReviewView from './components/ReviewView.jsx'
 import SafeImage from './components/SafeImage.jsx'
+import { getClinicParams } from './utils/urlParams.js'
 
 // Single place to update contact details for any client
 const CLINIC_CONFIG = {
-  name: 'Aurelia Dental & Skin Studio',
   // Enter client's full international WhatsApp number (digits only, e.g. '971501234567' or '447700900123').
   // Leave blank ('') in demo mode so WhatsApp opens cleanly with the pre-filled booking message.
   whatsapp: '',
@@ -32,11 +33,6 @@ function buildWhatsAppHref(number, message) {
   const base = digits ? `https://wa.me/${digits}` : 'https://wa.me/'
   return `${base}?text=${encodeURIComponent(message)}`
 }
-
-const WHATSAPP_HREF = buildWhatsAppHref(
-  CLINIC_CONFIG.whatsapp,
-  `Hello ${CLINIC_CONFIG.name}, I would like to enquire about a consultation.`
-)
 
 const DENTAL = [
   {
@@ -185,12 +181,37 @@ const REVIEWS = [
 ]
 
 function App() {
+  const { clinic, town, treatment, view } = getClinicParams()
   const [menuOpen, setMenuOpen] = useState(false)
   const [tab, setTab] = useState('dental')
   const [bookingOpen, setBookingOpen] = useState(false)
   const [selectedTreatment, setSelectedTreatment] = useState('')
 
-  function openBooking(treatmentName = '') {
+  useEffect(() => {
+    document.title =
+      view === 'review'
+        ? `${clinic} · Share Your Visit Feedback`
+        : `${clinic} | ${town} · ${treatment}`
+  }, [clinic, town, treatment, view])
+
+  if (view === 'review') {
+    return <ReviewView clinic={clinic} town={town} />
+  }
+
+  const clinicInitial = clinic.trim().charAt(0).toUpperCase() || 'S'
+  const whatsappHref = buildWhatsAppHref(
+    CLINIC_CONFIG.whatsapp,
+    `Hi ${clinic}, I'd like to enquire about ${treatment} availability.`
+  )
+  const defaultBookingTreatment =
+    treatment.toLowerCase() === 'consultation' ? '' : treatment
+  const modalTreatments = ALL_TREATMENTS.some(
+    (item) => item.name.toLowerCase() === treatment.toLowerCase()
+  )
+    ? ALL_TREATMENTS
+    : [{ name: treatment, category: 'Featured' }, ...ALL_TREATMENTS]
+
+  function openBooking(treatmentName = defaultBookingTreatment) {
     setSelectedTreatment(treatmentName)
     setBookingOpen(true)
     setMenuOpen(false)
@@ -204,12 +225,12 @@ function App() {
         <div className="mx-auto flex h-[4.25rem] max-w-6xl items-center justify-between px-5">
           <a href="#top" className="flex items-center gap-2.5">
             <span className="grid h-9 w-9 place-items-center rounded-full bg-sage text-[11px] font-semibold tracking-wide text-white">
-              A
+              {clinicInitial}
             </span>
             <span className="leading-tight">
-              <span className="block font-serif text-[17px] tracking-tight">Aurelia</span>
+              <span className="block font-serif text-[17px] tracking-tight">{clinic}</span>
               <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-ink/50">
-                Dental &amp; Skin
+                {town} · Dental &amp; Skin
               </span>
             </span>
           </a>
@@ -235,7 +256,7 @@ function App() {
               onClick={() => openBooking()}
               className="hidden h-10 items-center rounded-full bg-sage px-5 text-[13px] font-semibold text-white transition hover:bg-sage-deep sm:inline-flex"
             >
-              Book Consultation
+              Book {treatment}
             </button>
             <button
               type="button"
@@ -267,7 +288,7 @@ function App() {
                 onClick={() => openBooking()}
                 className="mt-1 h-11 rounded-full bg-sage text-white"
               >
-                Book Consultation
+                Book {treatment}
               </button>
             </div>
           </div>
@@ -279,14 +300,14 @@ function App() {
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-sage">
-                Private clinical studio · By appointment
+                Private clinical studio in {town} · {treatment}
               </p>
               <h1 className="mt-4 max-w-xl font-serif text-[2.35rem] leading-[1.12] tracking-tight text-ink sm:text-5xl lg:text-[3.35rem]">
-                Precision Dentistry &amp; Clinical Skin Care, Designed Around Comfort
+                Precision Dentistry &amp; Clinical Skin Care in {town}
               </h1>
               <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink/65">
-                A discreet two-chair clinic where specialists, not a rotating roster, see you. Digital dentistry,
-                physician-led skin, and a waiting room that never actually waits.
+                At {clinic}, specialists — not a rotating roster — see you for tailored {treatment} appointments,
+                digital dentistry, and physician-led skin care in a waiting room that never actually waits.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
@@ -294,11 +315,11 @@ function App() {
                   onClick={() => openBooking()}
                   className="inline-flex h-12 items-center gap-2 rounded-full bg-sage px-6 text-sm font-semibold text-white transition hover:bg-sage-deep"
                 >
-                  Book Appointment
+                  Book {treatment}
                   <ArrowUpRight size={16} />
                 </button>
                 <a
-                  href={WHATSAPP_HREF}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-white px-6 text-sm font-semibold text-ink transition hover:border-sage hover:text-sage"
@@ -312,7 +333,7 @@ function App() {
             <div className="relative">
               <SafeImage
                 src="https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1400&q=80"
-                alt="Aurelia treatment suite"
+                alt={`${clinic} treatment suite`}
                 fallbackClass="aspect-[4/5] rounded-[2rem] shadow-[0_30px_80px_-40px_rgba(15,76,92,0.45)] sm:aspect-[5/6]"
                 className="min-h-full"
               />
@@ -519,9 +540,9 @@ function App() {
                   <h3 className="font-serif text-2xl text-ink">Visit us</h3>
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-ink/70">
-                  Suite 402, Aurelia Clinical House
+                  Suite 402, {clinic}
                   <br />
-                  Central Medical District · By Appointment
+                  {town} · By Appointment
                 </p>
                 <div className="mt-5 flex flex-col gap-2">
                   <a
@@ -532,7 +553,7 @@ function App() {
                     {CLINIC_CONFIG.phoneDisplay}
                   </a>
                   <a
-                    href={WHATSAPP_HREF}
+                    href={whatsappHref}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-sage transition hover:text-sage-deep"
@@ -546,7 +567,7 @@ function App() {
                   onClick={() => openBooking()}
                   className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-sage text-sm font-semibold text-white transition hover:bg-sage-deep"
                 >
-                  Book Consultation
+                  Book {treatment}
                 </button>
               </div>
             </aside>
@@ -556,18 +577,18 @@ function App() {
 
       <footer className="border-t border-line py-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 text-xs text-ink/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {CLINIC_CONFIG.name}. Private Clinical Practice.</p>
-          <p>Concept showcase · Custom-built for private clinics</p>
+          <p>© {new Date().getFullYear()} {clinic} · {town}. Private Clinical Practice.</p>
+          <p>Featured: {treatment} · Custom-built for {clinic}</p>
         </div>
       </footer>
 
       <BookingModal
         open={bookingOpen}
         onClose={() => setBookingOpen(false)}
-        treatments={ALL_TREATMENTS}
+        treatments={modalTreatments}
         preselectedTreatment={selectedTreatment}
         whatsappNumber={CLINIC_CONFIG.whatsapp}
-        clinicName={CLINIC_CONFIG.name}
+        clinicName={clinic}
       />
     </div>
   )
